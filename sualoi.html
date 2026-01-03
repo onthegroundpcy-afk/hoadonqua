@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hóa Đơn Bán Hàng</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 15px;
+            background: #f8f8f8;
+            color: #000;
+            max-width: 600px;
+            margin: auto;
+            font-size: 14px;
+        }
+
+        .logo-shop {
+            font-weight: bold;
+            font-size: 18px;
+            color: #d63384;
+            text-align: right;
+            padding: 10px 0;
+        }
+
+        .title-big {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .info-title {
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 15px;
+            color: #d63384;
+        }
+
+        input, textarea, select {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .product-box {
+            border: 2px dashed #aaa;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left;
+        }
+
+        .output {
+            background: #fff;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .thank {
+            margin-top: 10px;
+            color: green;
+            font-style: italic;
+        }
+
+        .xoa-btn {
+            background: red;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <label>Ngày giao:</label>
+    <input id="ngayGiao" />
+
+    <label>Khách hàng:</label>
+    <input id="tenKhach" />
+
+    <label>SĐT:</label>
+    <input id="sdt" />
+
+    <label>Địa chỉ:</label>
+    <input id="diaChi" />
+
+    <label>Ghi chú:</label>
+    <textarea id="ghiChu" rows="3"></textarea>
+
+    <h2>🧾 HÓA ĐƠN BÁN HÀNG</h2>
+
+    <label>Sản phẩm:</label>
+    <div class="product-box">
+        <table id="bangSP">
+            <thead>
+                <tr>
+                    <th>Tên SP</th>
+                    <th>Đơn giá</th>
+                    <th>SL</th>
+                    <th>Thành tiền</th>
+                    <th>Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input class="tenSP" /></td>
+                    <td><input class="donGia" oninput="capNhatThanhTien(this)" /></td>
+                    <td><input type="number" class="soLuong" oninput="capNhatThanhTien(this)" /></td>
+                    <td><input class="thanhTien" readonly /></td>
+                    <td><button class="xoa-btn" onclick="xoaDong(this)">❌</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button onclick="themDong()">➕ Thêm sản phẩm</button>
+
+    <label style="margin-top:15px;">Hình thức thanh toán:</label>
+    <input id="thanhToan" placeholder="Tiền mặt / Chuyển khoản / COD ..." />
+
+    <label>Giảm giá:</label>
+    <div style="display:flex; gap:10px;">
+        <input id="giamGia" value="0" style="flex:1;" />
+        <select id="loaiGiamGia" style="width:70px;">
+            <option value="%">%</option>
+            <option value="đ">đ</option>
+        </select>
+    </div>
+
+    <button onclick="taoHoaDon()">🧾 Tạo hóa đơn</button>
+
+    <div class="output" id="ketQua"></div>
+
+<script>
+    function capNhatThanhTien(el) {
+        const row = el.closest("tr");
+        const donGia = parseFloat(row.querySelector(".donGia").value.replace(/\./g, "")) || 0;
+        const sl = parseInt(row.querySelector(".soLuong").value) || 0;
+        const tt = donGia * sl;
+        row.querySelector(".thanhTien").value = tt.toLocaleString("vi-VN") + "đ";
+    }
+
+    function themDong() {
+        const tbody = document.querySelector("#bangSP tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input class="tenSP" /></td>
+            <td><input class="donGia" oninput="capNhatThanhTien(this)" /></td>
+            <td><input type="number" class="soLuong" oninput="capNhatThanhTien(this)" /></td>
+            <td><input class="thanhTien" readonly /></td>
+            <td><button class="xoa-btn" onclick="xoaDong(this)">❌</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function xoaDong(btn) {
+        btn.closest("tr").remove();
+    }
+
+    function taoHoaDon() {
+        const ten = document.getElementById("tenKhach").value;
+        const ngay = document.getElementById("ngayGiao").value;
+        const sdt = document.getElementById("sdt").value;
+        const dia = document.getElementById("diaChi").value;
+        const note = document.getElementById("ghiChu").value;
+
+        const thanhToan = document.getElementById("thanhToan").value;
+        const giam = parseFloat(document.getElementById("giamGia").value) || 0;
+        const loai = document.getElementById("loaiGiamGia").value;
+
+        let tong = 0;
+
+        let tableHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Đơn giá</th>
+                    <th>SL</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+
+        document.querySelectorAll("#bangSP tbody tr").forEach(row => {
+            const tenSP = row.querySelector(".tenSP").value;
+            const dg = parseFloat(row.querySelector(".donGia").value.replace(/\./g, "")) || 0;
+            const sl = parseInt(row.querySelector(".soLuong").value) || 0;
+            const tt = dg * sl;
+
+            tong += tt;
+
+            if (tenSP) {
+                tableHTML += `
+                <tr>
+                    <td>${tenSP}</td>
+                    <td>${dg.toLocaleString("vi-VN")}đ</td>
+                    <td>${sl}</td>
+                    <td>${tt.toLocaleString("vi-VN")}đ</td>
+                </tr>`;
+            }
+        });
+
+        let giamTien = loai === "%" ? tong * (giam / 100) : giam;
+        if (giam <= 0) giamTien = 0;
+
+        let tongCong = tong - giamTien;
+
+        let dongGiamGia = giamTien > 0 ? `
+            <tr>
+                <td colspan="3"><b>Giảm giá:</b></td>
+                <td><b>- ${giamTien.toLocaleString("vi-VN")}đ</b></td>
+            </tr>
+        ` : "";
+
+        tableHTML += `
+            ${dongGiamGia}
+            <tr>
+                <td colspan="3"><b>Tổng tiền hàng:</b></td>
+                <td><b>${tongCong.toLocaleString("vi-VN")}đ</b></td>
+            </tr>
+        </tbody></table>
+
+        <br>
+        <b>Hình thức thanh toán:</b> ${thanhToan}
+        `;
+
+        document.getElementById("ketQua").innerHTML = `
+            <div class="logo-shop">SHOP QUÀ TẶNG</div>
+            <hr>
+
+            <div class="title-big">HOÁ ĐƠN ĐẶT HÀNG</div>
+
+            <div style="font-weight:bold; font-size:15px; color:#d63384;">Thông tin khách hàng</div>
+
+            <b>Tên:</b> ${ten}<br>
+            <b>SĐT:</b> ${sdt}<br>
+            <b>Địa chỉ:</b> ${dia}<br>
+            <b>Ngày giao:</b> ${ngay}<br>
+            <b>Ghi chú:</b> ${note}<br><br>
+
+            ${tableHTML}
+
+            <p class="thank">💞 Cảm ơn quý khách đã mua hàng, chúc quý khách thật nhiều sức khỏe 🥰</p>
+        `;
+    }
+</script>
+
+</body>
+</html>
